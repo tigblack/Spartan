@@ -4,6 +4,10 @@ Nunito typeface
 The Nunito Project Authors, SIL Open Font License 1.1
 The full license is available in StreamingAssets/Nunito-OFL.txt.
 
+Asteria Lapidary and Asteria Book
+Custom static instances of Cinzel and Lora, SIL Open Font License 1.1.
+The full notices are in StreamingAssets/Cinzel-OFL.txt and StreamingAssets/Lora-OFL.txt.
+
 Source recordings (CC0 1.0)
 https://creativecommons.org/publicdomain/zero/1.0/
 
