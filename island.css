@@ -8,8 +8,8 @@ main,#intro{position:relative;isolation:isolate}
 main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;background:#102d49}
 @font-face{font-family:Book;src:url(Book.ttf) format("truetype");font-display:swap}
-#intro{position:absolute;inset:0;--u:clamp(.75px,.208333vmin,4px);background:#122039 url('veil.webp?v=075') 50% 50%/cover no-repeat}
-@media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=075')}}
+#intro{position:absolute;inset:0;--u:clamp(.75px,.208333vmin,4px);background:#122039 url('veil.webp?v=076') 50% 50%/cover no-repeat}
+@media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=076')}}
 #gaze{position:absolute;inset:0;opacity:0}
 #loading,.error{position:absolute;text-align:center;left:50%;transform:translateX(-50%);color:#ffebbb}
 #loading{width:min(66vw,305 * var(--u));height:calc(49 * var(--u));bottom:env(safe-area-inset-bottom);font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512}
