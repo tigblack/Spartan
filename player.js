@@ -9,7 +9,8 @@
   function progress(value) {
     const percent = Math.min(99, Math.round(value * 99));
     element("fill").style.width = percent + "%";
-    element("status").textContent = percent >= 90 ? "Открываем остров…" : "Загрузка " + percent + "%";
+    element("loading").setAttribute("aria-valuenow", String(percent));
+    element("status").textContent = percent >= 90 ? "Almost ready…" : "Loading " + percent + "%";
   }
 
   function showStart() {
@@ -55,37 +56,37 @@
       if (intro.hidden) canvas.focus();
     });
     document.addEventListener("fullscreenchange", () => {
-      full.title = document.fullscreenElement ? "Выйти из полноэкранного режима" : "На весь экран";
+      full.title = document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen";
       full.setAttribute("aria-label", full.title);
     });
   }
 
   if (!window.WebAssembly || !window.WebGL2RenderingContext) {
-    problem("Для игры нужен браузер с поддержкой WebGL 2 и WebAssembly.");
+    problem("Spartan requires a browser with WebGL 2 and WebAssembly.");
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js";
-  const loadError = detail => problem("Не удалось загрузить игру. Проверьте соединение и повторите попытку.", detail);
+  source.src = "Build/Spartan.loader.js?v=030";
+  const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb",
-        codeUrl: "Build/Spartan.wasm.unityweb",
+        dataUrl: "Build/Spartan.data.unityweb?v=030",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=030",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=030",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
-        productName: "Спартан",
-        productVersion: "0.2.0",
+        productName: "Spartan",
+        productVersion: "0.3.0",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
-          if (type === "error") problem("Игра не запустилась. Проверьте поддержку WebGL 2 в браузере.", message);
+          if (type === "error") problem("Couldn’t start Spartan. Check that WebGL 2 is enabled.", message);
           else console.warn(message);
         }
       }, progress);
-      if (!ready) timeout = setTimeout(() => problem("Не удалось открыть остров. Попробуйте перезагрузить игру."), 45000);
+      if (!ready) timeout = setTimeout(() => problem("The island took too long to load. Please try again."), 45000);
       showStart();
     } catch (error) { loadError(error); }
   };

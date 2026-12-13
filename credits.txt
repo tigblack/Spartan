@@ -1,10 +1,10 @@
-Спартан
+Spartan — The Flame of Asteria
 
-Шрифт Nunito
+Nunito typeface
 The Nunito Project Authors, SIL Open Font License 1.1
-Полный текст лицензии находится в StreamingAssets/Nunito-OFL.txt.
+The full license is available in StreamingAssets/Nunito-OFL.txt.
 
-Исходные аудиозаписи (CC0 1.0)
+Source recordings (CC0 1.0)
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Versilian Studios — VCSL, VSCO 2 Community Edition

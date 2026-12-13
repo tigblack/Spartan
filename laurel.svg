@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 88">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#fff5bd"/>
+      <stop offset=".46" stop-color="#ffd877"/>
+      <stop offset="1" stop-color="#e89027"/>
+    </linearGradient>
+    <linearGradient id="fire" x1=".25" y1="0" x2=".68" y2="1">
+      <stop stop-color="#fff9c7"/>
+      <stop offset=".42" stop-color="#ffdd63"/>
+      <stop offset=".8" stop-color="#ff9e19"/>
+      <stop offset="1" stop-color="#f36c18"/>
+    </linearGradient>
+    <g id="branch" fill="url(#gold)">
+      <path d="M13 31Q13 65 43 76L43 73Q17 64 13 31"/>
+      <path d="M13 33Q9 18 26 10Q25 25 13 33Z"/>
+      <path d="M15 48Q2 42 3 25Q16 34 15 48Z"/>
+      <path d="M16 45Q13 34 27 26Q25 39 16 45Z"/>
+      <path d="M22 62Q6 59 2 44Q16 48 22 62Z"/>
+      <path d="M22 58Q16 47 24 38Q29 49 22 58Z"/>
+      <path d="M34 73Q17 76 9 61Q24 61 34 73Z"/>
+      <path d="M34 69Q24 63 28 52Q36 57 34 69Z"/>
+      <path d="M44 76Q35 87 20 78Q33 72 44 76Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#branch"/>
+  <use xlink:href="#branch" transform="translate(100 0) scale(-1 1)"/>
+  <path fill="url(#gold)" d="M50 69L56 76 50 85 44 76Z"/>
+  <path fill="url(#fire)" d="M48 1C52 16 40 22 42 35Q37 31 37 23C21 44 33 62 50 64C69 63 77 43 64 26Q64 36 58 39C64 26 60 11 48 1Z"/>
+  <path fill="#fff4ba" d="M50 64C34 59 44 45 51 35Q51 42 56 47Q59 45 60 42C63 51 59 60 50 64Z"/>
+</svg>
