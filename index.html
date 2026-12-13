@@ -9,37 +9,20 @@
   <meta property="og:title" content="Spartan — The Flame of Asteria">
   <meta property="og:description" content="Light the beacon of Asteria and guide the fleet home.">
   <link rel="icon" href="flame.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="island.css?v=074">
-  <link rel="preload" href="hero.webp?v=074" as="image">
+  <link rel="stylesheet" href="island.css?v=075">
+  <link rel="preload" href="marble.gz?v=075" as="fetch" crossorigin>
   <link rel="author" href="credits.txt">
 </head>
 <body>
   <main>
     <canvas id="island" width="1280" height="720" tabindex="-1" aria-label="Spartan game"></canvas>
-    <section id="intro" aria-labelledby="logo">
-      <div class="sea" aria-hidden="true"></div>
-      <div class="sun" aria-hidden="true"></div>
-      <div class="coast" aria-hidden="true"></div>
-      <div class="fighter" aria-hidden="true"><img src="hero.webp?v=074" alt="" fetchpriority="high"></div>
-      <div class="menu">
-        <div class="emblem" aria-hidden="true"><img src="laurel.svg" alt=""></div>
-        <h1 id="logo">Spartan</h1>
-        <p class="chapter">The Flame of Asteria</p>
-        <div class="buttons">
-          <div id="loading" role="progressbar" aria-label="Loading game" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div class="track"><div id="fill"></div></div>
-            <span id="status">Loading game…</span>
-          </div>
-          <button id="play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 Q4 0 8 2 L22 10 Q25 12 22 14 L8 22 Q4 24 4 20Z"/></svg>Play</button>
-          <button id="retry" hidden>Try again</button>
-        </div>
+    <section id="intro" aria-label="Spartan — The Flame of Asteria">
+      <canvas id="gaze" aria-hidden="true"></canvas>
+      <div id="loading" role="progressbar" aria-label="Loading Asteria" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="track"><div id="fill"></div></div>
+        <span id="status">Loading…</span>
       </div>
-      <p id="problem" role="alert" hidden></p>
-      <div class="controls" role="group" aria-label="Game controls">
-        <span class="keyboard"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
-        <span class="keyboard"><svg viewBox="0 0 24 24" role="img" aria-label="Mouse click"><rect x="5" y="1" width="14" height="22" rx="7"/><path d="M5 10h14M12 1v9"/></svg> Challenge an enemy</span>
-        <span class="touch">Drag anywhere to move. Tap an enemy to challenge it.</span>
-      </div>
+      <div class="error"><p id="problem" role="alert" hidden></p><button id="retry" hidden>Try again</button></div>
       <noscript><p>Enable JavaScript to play Spartan.</p></noscript>
     </section>
     <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Mute sound" hidden>
@@ -54,6 +37,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="shrink" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
     </button>
   </main>
-  <script src="player.js?v=074"></script>
+  <script src="chamber.js?v=075"></script>
+  <script src="gaze.js?v=075"></script>
+  <script src="player.js?v=075"></script>
 </body>
 </html>

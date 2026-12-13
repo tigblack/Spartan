@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const element = id => document.getElementById(id);
-  const canvas = element("island"), intro = element("intro"), play = element("play");
+  const canvas = element("island"), intro = element("intro");
   const full = element("full"), retry = element("retry");
   const sound = element("sound");
   let mode = location.hash === "#silent" ? "silent" : "sound";
@@ -20,8 +20,8 @@
     element("sound-label").textContent = on ? "Sound on" : "Enable sound";
   }
 
-  // Resume Unity's existing context inside the user's gesture, including
-  // keyboard activation of Play and the first tap after a tab interruption.
+  // Resume Unity's existing context inside the user's gesture, including the first
+  // interaction after startup or a tab interruption.
   function resumeAudio() {
     if (!context || context.state === "running" || context.state === "closed") return;
     context.resume().then(updateSound, updateSound);
@@ -60,19 +60,21 @@
     canvas.addEventListener(type, resumeAudio, { passive: true });
 
   function progress(value) {
-    const percent = Math.min(99, Math.round(value * 99));
+    const percent = Math.min(90, Math.round(value * 90));
     element("fill").style.width = percent + "%";
     element("loading").setAttribute("aria-valuenow", String(percent));
-    element("status").textContent = percent >= 90 ? "Almost ready…" : "Loading " + percent + "%";
   }
 
   function showStart() {
-    if (!game || !ready || failed) return;
+    if (!game || !ready || failed || started) return;
+    started = true;
     clearTimeout(timeout);
-    element("loading").hidden = true;
-    sound.hidden = false;
+    game.SendMessage("Spartan", "BeginWebGame", mode);
     updateSound();
-    play.hidden = false;
+    sound.hidden = false;
+    intro.hidden = true;
+    document.body.classList.add("playing");
+    canvas.focus({ preventScroll:true });
   }
 
   function problem(message, details) {
@@ -83,7 +85,6 @@
     intro.hidden = false;
     element("problem").textContent = message;
     element("problem").hidden = false;
-    play.hidden = true;
     sound.hidden = true;
     element("loading").hidden = true;
     retry.hidden = false;
@@ -97,17 +98,6 @@
     showStart();
   }, { once: true });
 
-  play.addEventListener("click", () => {
-    if (!ready || !game || failed) return;
-    if (started) return;
-    started = true;
-    if (enabled) resumeAudio();
-    game.SendMessage("Spartan", "BeginWebGame", mode);
-    updateSound();
-    intro.hidden = true;
-    document.body.classList.add("playing");
-    canvas.focus({ preventScroll: true });
-  });
   retry.addEventListener("click", () => location.reload());
   if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
     full.hidden = false;
@@ -129,19 +119,19 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=074";
+  source.src = "Build/Spartan.loader.js?v=075";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=074",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=074",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=074",
+        dataUrl: "Build/Spartan.data.unityweb?v=075",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=075",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=075",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.7.4",
+        productVersion: "0.7.5",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
