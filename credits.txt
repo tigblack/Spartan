@@ -1,0 +1,27 @@
+Спартан
+
+Шрифт Nunito
+The Nunito Project Authors, SIL Open Font License 1.1
+Полный текст лицензии находится в StreamingAssets/Nunito-OFL.txt.
+
+Исходные аудиозаписи (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Versilian Studios — VCSL, VSCO 2 Community Edition
+https://versilian-studios.com/vcsl/
+https://github.com/sgossner/VSCO-2-CE
+
+jasinski, qubodup — Beach Ocean Waves
+https://opengameart.org/content/beach-ocean-waves
+HaelDB — Footsteps Leather, Cloth, Armor
+https://opengameart.org/content/footsteps-leather-cloth-armor
+TinyWorlds — Different Steps
+https://opengameart.org/node/5701
+artisticdude — Swishes Sound Pack
+https://opengameart.org/content/swishes-sound-pack
+qubodup — Metal Interactions
+https://opengameart.org/content/metal-interactions
+rubberduck — Creature SFX, RPG SFX, Metal and Wood
+https://opengameart.org/content/80-cc0-creature-sfx
+https://opengameart.org/content/80-cc0-rpg-sfx
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
