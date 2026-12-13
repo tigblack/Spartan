@@ -93,7 +93,8 @@ main:has(#full:not([hidden])) #sound{margin-right:calc(clamp(38px,6vmin,56px) + 
 .playing #sound:hover,.playing #sound:focus{opacity:1}
 @media(max-aspect-ratio:11/10){
  #sound{bottom:auto;top:calc(12px + env(safe-area-inset-top));right:14px}
- .playing #sound{bottom:calc(12px + env(safe-area-inset-bottom));top:auto}
+ .playing #sound{bottom:calc(12px + env(safe-area-inset-bottom));top:auto;padding:0}
+ .playing #sound span{display:none}
 }
 @media(max-width:850px) and (orientation:landscape){
  #sound{top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));bottom:auto}
