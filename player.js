@@ -3,8 +3,61 @@
   const element = id => document.getElementById(id);
   const canvas = element("island"), intro = element("intro"), play = element("play");
   const full = element("full"), retry = element("retry");
-  const silent = location.hash === "#silent";
+  const sound = element("sound");
+  let mode = location.hash === "#silent" ? "silent" : "sound";
+  let context, enabled = mode !== "silent", started = false;
   let game, failed = false, ready = false, timeout;
+
+  function blocked() {
+    return started && enabled && context && context.state !== "running";
+  }
+
+  function updateSound() {
+    const on = enabled && !blocked();
+    const title = on ? "Mute sound" : "Enable sound";
+    sound.setAttribute("aria-pressed", String(on));
+    sound.title = title;
+    element("sound-label").textContent = on ? "Sound on" : "Enable sound";
+  }
+
+  // Resume Unity's existing context inside the user's gesture, including
+  // keyboard activation of Play and the first tap after a tab interruption.
+  function resumeAudio() {
+    if (!context || context.state === "running" || context.state === "closed") return;
+    context.resume().then(updateSound, updateSound);
+  }
+
+  function setMode(next) {
+    mode = next;
+    enabled = next !== "silent";
+    if (!enabled || location.hash === "#silent") {
+      const hash = enabled ? "" : "#silent";
+      try {
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+      } catch (error) {
+        // Audio controls still work when a host restricts URL changes.
+        console.warn("Could not update the sound preference in the URL.", error);
+      }
+    }
+    updateSound();
+  }
+
+  sound.addEventListener("click", () => {
+    const turnOn = !enabled || blocked();
+    if (turnOn) resumeAudio();
+    setMode(turnOn ? "on" : "silent");
+    if (started) {
+      game.SendMessage("Spartan", "SetWebSound", mode);
+      canvas.focus({ preventScroll: true });
+    }
+  });
+  window.addEventListener("spartan-audio", event => {
+    enabled = event.detail;
+    if (enabled && location.hash === "#silent") setMode("on");
+    updateSound();
+  });
+  for (const type of ["pointerdown", "keydown", "touchend"])
+    canvas.addEventListener(type, resumeAudio, { passive: true });
 
   function progress(value) {
     const percent = Math.min(99, Math.round(value * 99));
@@ -17,6 +70,8 @@
     if (!game || !ready || failed) return;
     clearTimeout(timeout);
     element("loading").hidden = true;
+    sound.hidden = false;
+    updateSound();
     play.hidden = false;
   }
 
@@ -29,18 +84,26 @@
     element("problem").textContent = message;
     element("problem").hidden = false;
     play.hidden = true;
+    sound.hidden = true;
     element("loading").hidden = true;
     retry.hidden = false;
   }
 
-  window.addEventListener("spartan-ready", () => {
+  window.addEventListener("spartan-ready", event => {
+    enabled = mode !== "silent" && event.detail.enabled;
+    context = event.detail.audio;
+    if (context) context.addEventListener("statechange", updateSound);
     ready = true;
     showStart();
   }, { once: true });
 
   play.addEventListener("click", () => {
     if (!ready || !game || failed) return;
-    game.SendMessage("Spartan", "BeginWebGame", silent ? "silent" : "sound");
+    if (started) return;
+    started = true;
+    if (enabled) resumeAudio();
+    game.SendMessage("Spartan", "BeginWebGame", mode);
+    updateSound();
     intro.hidden = true;
     document.body.classList.add("playing");
     canvas.focus({ preventScroll: true });
@@ -66,19 +129,19 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=050";
+  source.src = "Build/Spartan.loader.js?v=051";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=050",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=050",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=050",
+        dataUrl: "Build/Spartan.data.unityweb?v=051",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=051",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=051",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.5.0",
+        productVersion: "0.5.1",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
