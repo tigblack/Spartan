@@ -19,7 +19,7 @@
 
   async function render() {
     if (!window.DecompressionStream || !window.WebGL2RenderingContext) return;
-    const response = await fetch("marble.gz?v=079",{signal:controller.signal});
+    const response = await fetch("marble.gz?v=080",{signal:controller.signal});
     if (!response.ok) throw Error("Unable to load opening sculpture");
     const data = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     if (stopped) return;
