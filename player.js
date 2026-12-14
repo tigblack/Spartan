@@ -119,19 +119,19 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=077";
+  source.src = "Build/Spartan.loader.js?v=078";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=077",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=077",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=077",
+        dataUrl: "Build/Spartan.data.unityweb?v=078",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=078",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=078",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.7.7",
+        productVersion: "0.7.8",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
