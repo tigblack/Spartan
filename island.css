@@ -5,10 +5,10 @@
 html,body,main,#intro{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main,#intro{position:relative;isolation:isolate}
-main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);--u:clamp(.75px,.208333vmin,4px)}
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;background:#102d49}
 @font-face{font-family:Book;src:url(Book.ttf) format("truetype");font-display:swap}
-#intro{position:absolute;inset:0;--u:clamp(.75px,.208333vmin,4px);background:#122039 url('veil.webp?v=093') 50% 50%/cover no-repeat}
+#intro{position:absolute;inset:0;background:#122039 url('veil.webp?v=093') 50% 50%/cover no-repeat}
 @media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=093')}}
 #gaze{position:absolute;inset:0;opacity:0}
 #loading,.error{position:absolute;text-align:center;left:50%;transform:translateX(-50%);color:#ffebbb}
@@ -18,6 +18,12 @@ canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;backgrou
 #status{display:block;margin-top:calc(4 * var(--u))}
 .error{bottom:10%;width:min(85vw,560px);font-size:15px}
 #problem,#retry{background:#121e33ed;border-radius:12px;padding:10px 18px}
+/* Shown once the island is ready. The press also unlocks browser audio. */
+#play{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.4vmin);transform:translateX(-50%);min-width:clamp(150px,30vmin,280px);min-height:52px;padding:.32em 1.7em .4em;font:calc(22 * var(--u))/1.1 Book,Georgia,serif;font-size:max(20px,calc(22 * var(--u)));letter-spacing:.08em;color:#2a1204;background:linear-gradient(#fff0b8,#f6bd55 52%,#d68b2b);border:2px solid #fff4c9;border-radius:999px;box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 26px #ffb84a5e;text-shadow:0 1px 0 #fff6d07a}
+#play:hover{filter:brightness(1.06)}
+#play:active{transform:translateX(-50%) translateY(2px)}
+@media(prefers-reduced-motion:no-preference){#play{animation:beckon 2.6s ease-in-out infinite}}
+@keyframes beckon{50%{box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 40px #ffc65a99}}
 #retry{border:1px solid #efb35e}
 button{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit}
 button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}

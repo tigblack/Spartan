@@ -6,7 +6,21 @@
   const sound = element("sound");
   let mode = location.hash === "#silent" ? "silent" : "sound";
   let context, enabled = mode !== "silent", started = false;
-  let game, failed = false, ready = false, timeout;
+  let game, failed = false, ready = false, timeout, pressed = false;
+  const play = element("play");
+
+  // Count attempts even if Unity never starts. These two totals stay in this
+  // browser. The game stores the rest of the report outside its save journal.
+  const pageStats = window.spartanPageStats = { opened: 0, failed: 0 };
+  function countLoad(field) {
+    try {
+      const key = "Spartan.load." + field;
+      pageStats[field] = (parseInt(localStorage.getItem(key), 10) || 0) + 1;
+      localStorage.setItem(key, String(pageStats[field]));
+    } catch (_) { pageStats[field] = pageStats[field] || 1; }
+  }
+  countLoad("opened");
+  try { pageStats.failed = parseInt(localStorage.getItem("Spartan.load.failed"), 10) || 0; } catch (_) {}
 
   function blocked() {
     return started && enabled && context && context.state !== "running";
@@ -65,8 +79,24 @@
     element("loading").setAttribute("aria-valuenow", String(percent));
   }
 
+  // With sound, the island waits for a real press of Play: the same gesture
+  // resumes Web Audio. A silent link starts as soon as the island is ready.
+  function offerPlay() {
+    if (!play.hidden) return;
+    element("loading").hidden = true;
+    play.hidden = false;
+    play.focus({ preventScroll: true });
+  }
+  play.addEventListener("click", () => {
+    pressed = true;
+    resumeAudio();
+    play.hidden = true;
+    showStart();
+  });
+
   function showStart() {
     if (!game || !ready || failed || started) return;
+    if (mode !== "silent" && !pressed) { offerPlay(); return; }
     started = true;
     clearTimeout(timeout);
     game.SendMessage("Spartan", "BeginWebGame", mode);
@@ -80,6 +110,7 @@
   function problem(message, details) {
     if (failed) return;
     failed = true;
+    if (!started) countLoad("failed");
     clearTimeout(timeout);
     console.error(message, details);
     intro.hidden = false;
@@ -87,6 +118,7 @@
     element("problem").hidden = false;
     sound.hidden = true;
     element("loading").hidden = true;
+    play.hidden = true;
     retry.hidden = false;
   }
 
@@ -95,6 +127,8 @@
     context = event.detail.audio;
     if (context) context.addEventListener("statechange", updateSound);
     ready = true;
+    // Ready is the success the load timeout waits for; Play may wait as long as the player likes.
+    clearTimeout(timeout);
     showStart();
   }, { once: true });
 
@@ -119,19 +153,19 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=097";
+  source.src = "Build/Spartan.loader.js?v=0991";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=097",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=097",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=097",
+        dataUrl: "Build/Spartan.data.unityweb?v=0991",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=0991",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=0991",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.7",
+        productVersion: "0.9.9.1",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
