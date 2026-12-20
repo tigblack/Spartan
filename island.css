@@ -8,8 +8,8 @@ main,#intro{position:relative;isolation:isolate}
 main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);--u:clamp(.75px,.208333vmin,4px)}
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;background:#102d49}
 @font-face{font-family:Book;src:url(Book.ttf) format("truetype");font-display:swap}
-#intro{position:absolute;inset:0;background:#122039 url('veil.webp?v=09910') 50% 50%/cover no-repeat}
-@media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=09910')}}
+#intro{position:absolute;inset:0;background:#122039 url('veil.webp?v=09921') 50% 50%/cover no-repeat}
+@media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=09921')}}
 #gaze{position:absolute;inset:0;opacity:0}
 #loading,.error{position:absolute;text-align:center;left:50%;transform:translateX(-50%);color:#ffebbb}
 #loading{width:min(66vw,305 * var(--u));height:calc(49 * var(--u));bottom:env(safe-area-inset-bottom);font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512}
@@ -30,10 +30,10 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}
 body:not(.playing) #full{display:none}
 
 #full{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 2.7vmin);right:calc(env(safe-area-inset-right) + 2.7vmin);background:#0d2c48be;border:1px solid #fff5d75c;border-radius:14px;display:grid;place-items:center;width:clamp(38px,6vmin,56px);aspect-ratio:1}
-#full svg{height:56%;width:100%}
+#full svg{height:56%;width:100%;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 #full .shrink,:fullscreen #full .expand{display:none}
 :fullscreen #full .shrink{display:block}
-.playing #full{opacity:.62}
+.playing #full{color:#fff7db;opacity:.8}
 .playing #full:hover,.playing #full:focus{opacity:1}
 #sound{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:.52em;right:calc(env(safe-area-inset-right) + 2.7vmin);bottom:calc(env(safe-area-inset-bottom) + 2.7vmin);height:clamp(38px,6vmin,56px);min-width:clamp(38px,6vmin,56px);padding:0 14px;border:1px solid #fff5d75c;border-radius:14px;background:#0d2c48ed;color:#fff8d8;font-size:clamp(13px,1.9vmin,18px)}
 main:has(#full:not([hidden])) #sound{margin-right:calc(clamp(38px,6vmin,56px) + 10px)}
@@ -54,5 +54,13 @@ main:has(#full:not([hidden])) #sound{margin-right:calc(clamp(38px,6vmin,56px) + 
  .playing #sound span{display:none}
 }
 
+/* Stack browser controls along the right edge, clear of the ally slot. */
+@media (orientation:portrait) {
+ .playing #sound,.playing #full{right:calc(env(safe-area-inset-right) + 2.7vmin);bottom:calc(env(safe-area-inset-bottom) + 2.7vmin)}
+ .playing main:has(#full:not([hidden])) #sound{
+  margin-right:0;
+  bottom:calc(env(safe-area-inset-bottom) + 2.7vmin + clamp(38px,6vmin,56px) + 8px)
+ }
+}
 /* Keep browser controls off the inventory dock and buttons on shorter screens. */
 body.spartan-menu #sound,body.spartan-menu #full{visibility:hidden;pointer-events:none}
