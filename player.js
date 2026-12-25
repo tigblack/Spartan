@@ -9,6 +9,37 @@
   let game, failed = false, ready = false, timeout, pressed = false;
   const play = element("play");
 
+  // Everything the game plays passes one soft ceiling on the way to the speakers. Up to
+  // -3.6 dB the curve is a straight line. Above that it rounds off, so a killing blow over
+  // the music, an ally and a warning cannot clip. A wave shaper adds no delay. Offline
+  // contexts, which Unity uses to convert clips, keep their own direct output.
+  (() => {
+    const Live = window.AudioContext || window.webkitAudioContext;
+    if (!Live || !window.AudioNode || !window.WaveShaperNode) return;
+    const connect = AudioNode.prototype.connect, inputs = new WeakMap();
+    const knee = .66, top = .985, points = 4097;
+    function ceiling(context) {
+      if (inputs.has(context)) return inputs.get(context);
+      const trim = context.createGain(), shape = context.createWaveShaper();
+      const curve = new Float32Array(points);
+      for (let i = 0; i < points; i++) {
+        const x = 4 * i / (points - 1) - 2, level = Math.abs(x);
+        curve[i] = level <= knee ? x : Math.sign(x) * (knee + (top - knee) * Math.tanh((level - knee) / (top - knee)));
+      }
+      trim.gain.value = .5;
+      shape.curve = curve;
+      connect.call(trim, shape);
+      connect.call(shape, context.destination);
+      inputs.set(context, trim);
+      return trim;
+    }
+    AudioNode.prototype.connect = function (target, ...rest) {
+      const context = this.context;
+      if (context instanceof Live && target === context.destination) target = ceiling(context);
+      return connect.call(this, target, ...rest);
+    };
+  })();
+
   // Count attempts even if Unity never starts. These two totals stay in this
   // browser. The game stores the rest of the report outside its save journal.
   const pageStats = window.spartanPageStats = { opened: 0, failed: 0 };
@@ -153,19 +184,19 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=09922";
+  source.src = "Build/Spartan.loader.js?v=09939";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=09922",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09922",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=09922",
+        dataUrl: "Build/Spartan.data.unityweb?v=09939",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09939",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=09939",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.9.22",
+        productVersion: "0.9.9.39",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.6),
         autoSyncPersistentDataPath: true,
         showBanner(message, type) {
