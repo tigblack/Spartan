@@ -2,24 +2,54 @@
 :root{font-family:Nunito,system-ui,sans-serif;color:#fff8d8;background:#082745;color-scheme:dark;font-weight:800}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body,main,#intro{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body,main,#intro{margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{width:100%;height:100%}
+body{
+  --available:100vh;
+  height:var(--available);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  background:radial-gradient(ellipse at center,#152b41,#060d18 86%);
+}
+@supports(height:100dvh){body{--available:100dvh}}
 main,#intro{position:relative;isolation:isolate}
-main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);--u:clamp(.75px,.208333vmin,4px)}
+/* The canvas itself sets Unity's camera aspect and HUD layout. Keep the
+   same phone frame from the first loading image through fullscreen. */
+main{
+  --phone-ratio:calc(390 / 844);
+  width:min(100%,calc(var(--available) * var(--phone-ratio)));
+  height:min(100%,calc(100vw / var(--phone-ratio)));
+  flex:none;
+  container-type:inline-size;
+  background:#102d49;
+  box-shadow:0 0 0 1px #cfbb8a30,0 0 64px #0009;
+  --u:clamp(.38px,.208333cqw,4px);
+  --control:clamp(22px,9.744cqw,56px);
+  --gap:clamp(4px,2.052cqw,12px);
+}
+/* Portrait phones use their own proportions. Account for the notch and home
+   indicator once, outside both Unity and the browser controls. */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  main{width:100%;height:100%;--control:clamp(38px,9.744cqw,56px)}
+}
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;background:#102d49}
 @font-face{font-family:Book;src:url(Book.ttf) format("truetype");font-display:swap}
-#intro{position:absolute;inset:0;background:#122039 url('veil.webp?v=09931') 50% 50%/cover no-repeat}
-@media(max-aspect-ratio:1/1){#intro{background-image:url('veil-tall.webp?v=09931')}}
+#intro{position:absolute;inset:0;background:#122039 url('veil-tall.webp?v=09931') 50% 50%/cover no-repeat}
 #gaze{position:absolute;inset:0;opacity:0}
 #loading,.error{position:absolute;text-align:center;left:50%;transform:translateX(-50%);color:#ffebbb}
-#loading{width:min(66vw,305 * var(--u));height:calc(49 * var(--u));bottom:env(safe-area-inset-bottom);font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512}
+#loading{width:min(66%,305 * var(--u));height:calc(49 * var(--u));bottom:0;font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512}
 .track{height:calc(5 * var(--u));padding:var(--u);box-shadow:0 0 0 var(--u) #140c09;background:#1f110a;outline:var(--u) solid #eba045;outline-offset:calc(-1 * var(--u))}
 #fill{width:0;height:100%;background:linear-gradient(#fff5b3 33%,#ffcb61 34%)}
 #status{display:block;margin-top:calc(4 * var(--u))}
-.error{bottom:10%;width:min(85vw,560px);font-size:15px}
+.error{bottom:10%;width:min(85%,560px);font-size:15px}
 #problem,#retry{background:#121e33ed;border-radius:12px;padding:10px 18px}
 /* Shown once the island is ready. The press also unlocks browser audio. */
-#play{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.4vmin);transform:translateX(-50%);min-width:clamp(150px,30vmin,280px);min-height:52px;padding:.32em 1.7em .4em;font:calc(22 * var(--u))/1.1 Book,Georgia,serif;font-size:max(20px,calc(22 * var(--u)));letter-spacing:.08em;color:#2a1204;background:linear-gradient(#fff0b8,#f6bd55 52%,#d68b2b);border:2px solid #fff4c9;border-radius:999px;box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 26px #ffb84a5e;text-shadow:0 1px 0 #fff6d07a}
+#play{position:absolute;z-index:3;left:50%;bottom:3.4cqw;transform:translateX(-50%);min-width:min(65%,clamp(150px,38.46cqw,280px));min-height:clamp(33px,13.333cqw,70px);padding:.32em 1.7em .4em;font:calc(22 * var(--u))/1.1 Book,Georgia,serif;font-size:clamp(14px,5.128cqw,32px);letter-spacing:.08em;color:#2a1204;background:linear-gradient(#fff0b8,#f6bd55 52%,#d68b2b);border:2px solid #fff4c9;border-radius:999px;box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 26px #ffb84a5e;text-shadow:0 1px 0 #fff6d07a}
 #play:hover{filter:brightness(1.06)}
 #play:active{transform:translateX(-50%) translateY(2px)}
 @media(prefers-reduced-motion:no-preference){#play{animation:beckon 2.6s ease-in-out infinite}}
@@ -27,40 +57,31 @@ canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;backgrou
 #retry{border:1px solid #efb35e}
 button{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit}
 button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}
+/* Browser controls use the game width, regardless of window orientation. */
 body:not(.playing) #full{display:none}
-
-#full{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 2.7vmin);right:calc(env(safe-area-inset-right) + 2.7vmin);background:#0d2c48be;border:1px solid #fff5d75c;border-radius:14px;display:grid;place-items:center;width:clamp(38px,6vmin,56px);aspect-ratio:1}
+#sound,#full{
+  position:absolute;
+  z-index:4;
+  right:2.7cqw;
+  bottom:2.7cqw;
+  display:grid;
+  place-items:center;
+  width:var(--control);
+  height:var(--control);
+  padding:0;
+  background:#0d2c48be;
+  border:1px solid #fff5d75c;
+  border-radius:36%;
+  color:#fff7db;
+  opacity:.8;
+}
+main:has(#full:not([hidden])) #sound{bottom:calc(2.7cqw + var(--control) + var(--gap))}
+#sound:hover,#sound:focus-visible,#full:hover,#full:focus-visible{opacity:1}
 #full svg{height:56%;width:100%;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 #full .shrink,:fullscreen #full .expand{display:none}
 :fullscreen #full .shrink{display:block}
-.playing #full{color:#fff7db;opacity:.8}
-.playing #full:hover,.playing #full:focus{opacity:1}
-#sound{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:.52em;right:calc(env(safe-area-inset-right) + 2.7vmin);bottom:calc(env(safe-area-inset-bottom) + 2.7vmin);height:clamp(38px,6vmin,56px);min-width:clamp(38px,6vmin,56px);padding:0 14px;border:1px solid #fff5d75c;border-radius:14px;background:#0d2c48ed;color:#fff8d8;font-size:clamp(13px,1.9vmin,18px)}
-main:has(#full:not([hidden])) #sound{margin-right:calc(clamp(38px,6vmin,56px) + 10px)}
-#sound svg{width:1.35em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#sound[aria-pressed=true] .cross,#sound[aria-pressed=false] .waves,.playing #sound[aria-pressed=true] span{display:none}
+#sound svg{width:49%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=true] .cross,#sound[aria-pressed=false] .waves,#sound span{display:none}
 #sound[aria-pressed=false]{background:#163450;border-color:#ffc55c;color:#ffda88}
-.playing #sound[aria-pressed=true]{padding:0;opacity:.72}
-.playing #sound:hover,.playing #sound:focus{opacity:1}
-@media(max-aspect-ratio:11/10){
- #sound{bottom:auto;top:calc(12px + env(safe-area-inset-top));right:14px}
- .playing #sound{bottom:calc(12px + env(safe-area-inset-bottom));top:auto;padding:0}
- .playing #sound span{display:none}
-}
-@media(max-width:850px) and (orientation:landscape){
- #sound{top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));bottom:auto}
- body:not(.playing) main:has(#full:not([hidden])) #sound{margin-right:0}
- .playing #sound{bottom:calc(12px + env(safe-area-inset-bottom));top:auto;padding:0}
- .playing #sound span{display:none}
-}
-
-/* Stack browser controls along the right edge, clear of the ally slot. */
-@media (orientation:portrait) {
- .playing #sound,.playing #full{right:calc(env(safe-area-inset-right) + 2.7vmin);bottom:calc(env(safe-area-inset-bottom) + 2.7vmin)}
- .playing main:has(#full:not([hidden])) #sound{
-  margin-right:0;
-  bottom:calc(env(safe-area-inset-bottom) + 2.7vmin + clamp(38px,6vmin,56px) + 8px)
- }
-}
 /* Keep browser controls off the inventory dock and buttons on shorter screens. */
 body.spartan-menu #sound,body.spartan-menu #full{visibility:hidden;pointer-events:none}
