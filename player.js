@@ -104,8 +104,22 @@
   for (const type of ["pointerdown", "keydown", "touchend"])
     canvas.addEventListener(type, resumeAudio, { passive: true });
 
+  // These are the sparks around the shield rim. Keep the painted contours
+  // fixed, even while particles travel across the scene.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const sparks=intro.querySelector(".embers");
+    for(let i=0;i<16;i++){
+      const spark=document.createElement("i");
+      spark.style.setProperty("--drift", ((i*17)%31-15)+"cqw");
+      spark.style.setProperty("--rise", -(8+(i*7)%20)+"cqw");
+      spark.style.animationDuration=(2.3+(i%6)*.42)+"s";
+      spark.style.animationDelay=(-i*.61)+"s";
+      sparks.append(spark);
+    }
+  }
   function progress(value) {
-    const percent = Math.min(90, Math.round(value * 90));
+    if (started || !play.hidden) return;
+    const percent = Math.min(98, Math.round(value * 98));
     element("fill").style.width = percent + "%";
     element("loading").setAttribute("aria-valuenow", String(percent));
   }
@@ -133,8 +147,23 @@
     game.SendMessage("Spartan", "BeginWebGame", mode);
     updateSound();
     sound.hidden = false;
-    intro.hidden = true;
+    element("loading").hidden = true;
     document.body.classList.add("playing");
+    const retire = () => {
+      if (!failed) intro.hidden = true;
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) retire();
+    else {
+      // Let Unity present the first gameplay frame behind the same artwork.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (failed) return;
+        intro.classList.add("departing");
+        intro.addEventListener("transitionend", e => {
+          if (e.target === intro && e.propertyName === "opacity") retire();
+        });
+        setTimeout(retire, 600);
+      }));
+    }
     canvas.focus({ preventScroll:true });
   }
 
@@ -144,6 +173,7 @@
     if (!started) countLoad("failed");
     clearTimeout(timeout);
     console.error(message, details);
+    intro.classList.remove("departing");
     intro.hidden = false;
     element("problem").textContent = message;
     element("problem").hidden = false;
@@ -184,23 +214,23 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=09948";
+  source.src = "Build/Spartan.loader.js?v=09949";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=09948",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09948",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=09948",
+        dataUrl: "Build/Spartan.data.unityweb?v=09949",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09949",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=09949",
         // Only the versioned player data is immutable. A new version has a new URL.
         cacheControl(url) {
-          return url.endsWith("/Spartan.data.unityweb?v=09948") ? "immutable" : "must-revalidate";
+          return url.endsWith("/Spartan.data.unityweb?v=09949") ? "immutable" : "must-revalidate";
         },
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.9.48",
+        productVersion: "0.9.9.49",
         // A narrow desktop canvas needs the same text resolution as the phone.
         devicePixelRatio: matchMedia("(pointer: coarse)").matches ? Math.min(window.devicePixelRatio || 1, 1.6) : 1.6,
         autoSyncPersistentDataPath: true,
