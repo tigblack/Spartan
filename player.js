@@ -117,20 +117,30 @@
       sparks.append(spark);
     }
   }
-  function progress(value) {
-    if (started || !play.hidden) return;
-    const percent = Math.min(98, Math.round(value * 98));
+  let percent=0;
+  function paintProgress(next) {
+    if (next<=percent) return;
+    percent=next;
     element("fill").style.width = percent + "%";
+    element("percent").textContent = percent + "%";
     element("loading").setAttribute("aria-valuenow", String(percent));
+  }
+  function progress(value) {
+    // Unity's download can finish before the island camera presents a frame.
+    if (!started && play.hidden) paintProgress(Math.round(value*98));
   }
 
   // With sound, the island waits for a real press of Play: the same gesture
   // resumes Web Audio. A silent link starts as soon as the island is ready.
   function offerPlay() {
-    if (!play.hidden) return;
-    element("loading").hidden = true;
-    play.hidden = false;
-    play.focus({ preventScroll: true });
+    if (!play.hidden || percent===100) return;
+    paintProgress(100);
+    setTimeout(() => {
+      if (failed || started) return;
+      element("loading").hidden = true;
+      play.hidden = false;
+      play.focus({ preventScroll: true });
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 190);
   }
   play.addEventListener("click", () => {
     pressed = true;
@@ -214,23 +224,23 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=09950";
+  source.src = "Build/Spartan.loader.js?v=09951";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=09950",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09950",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=09950",
+        dataUrl: "Build/Spartan.data.unityweb?v=09951",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09951",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=09951",
         // Only the versioned player data is immutable. A new version has a new URL.
         cacheControl(url) {
-          return url.endsWith("/Spartan.data.unityweb?v=09950") ? "immutable" : "must-revalidate";
+          return url.endsWith("/Spartan.data.unityweb?v=09951") ? "immutable" : "must-revalidate";
         },
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.9.50",
+        productVersion: "0.9.9.51",
         // A narrow desktop canvas needs the same text resolution as the phone.
         devicePixelRatio: matchMedia("(pointer: coarse)").matches ? Math.min(window.devicePixelRatio || 1, 1.6) : 1.6,
         autoSyncPersistentDataPath: true,

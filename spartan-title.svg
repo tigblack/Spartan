@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 210" width="800" height="210" role="img" aria-label="Spartan">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffbd6"/><stop offset=".28" stop-color="#fff18b"/>
+      <stop offset=".49" stop-color="#ffd343"/><stop offset=".51" stop-color="#ffae1c"/>
+      <stop offset=".9" stop-color="#ff8020"/><stop offset="1" stop-color="#ffd560"/>
+    </linearGradient>
+    <linearGradient id="side" x2="0" y2="1">
+      <stop stop-color="#ffb128"/><stop offset=".4" stop-color="#f74520"/><stop offset="1" stop-color="#a31431"/>
+    </linearGradient>
+    <path id="alpha" fill-rule="evenodd" d="M-6 123 26 3 73 0 109 122 73 125 67 101 33 101 27 124ZM40 74 59 74 49 33Z"/>
+    <g id="type" fill-rule="evenodd">
+      <path transform="translate(19 50) rotate(-9 49 54)" d="M0 16 19 0 99 1 87 33 40 31 34 37 35 45 84 53 97 69 94 111 76 129 1 127 9 94 56 99 63 94 63 85 14 76 1 61Z"/>
+      <path transform="translate(130 34) rotate(-6 46 60)" d="M0 2 74 0 94 17 92 72 74 89 37 89 38 128 4 129ZM36 29 36 60 54 60 61 52 61 36 54 29Z"/>
+      <use xlink:href="#alpha" transform="translate(222 26) rotate(-4 52 62)"/>
+      <path transform="translate(340 18) rotate(-1 45 60)" d="M0 0 77 1 98 17 94 69 78 81 106 124 65 126 42 87 35 87 35 125 2 126ZM35 29 35 59 55 59 62 52 62 36 55 29Z"/>
+      <path transform="translate(445 24) rotate(3 50 60)" d="M0 0 105 0 96 35 68 34 70 121 34 123 33 34 5 35Z"/>
+      <use xlink:href="#alpha" transform="translate(552 33) rotate(6 52 62)"/>
+      <path transform="translate(670 49) rotate(8 50 60)" d="M0 0 37 3 67 63 65 0 103 1 100 128 67 127 32 64 36 130 1 128Z"/>
+    </g>
+    <path id="star" d="M0 -17 3 -4 16 0 4 3 0 17 -3 4 -15 0 -4 -3Z"/>
+  </defs>
+  <g stroke-linejoin="round">
+    <g stroke="#170f29" fill="#170f29" stroke-width="17">
+      <use xlink:href="#type" y="16"/><use xlink:href="#type"/>
+    </g>
+    <use xlink:href="#type" y="13" stroke="#5c1629" stroke-width="6" fill="url(#side)"/>
+    <use xlink:href="#type" y="5" stroke="#912330" stroke-width="5" fill="#f05019"/>
+    <use xlink:href="#type" stroke="#fff1a6" stroke-width="4" fill="url(#sun)"/>
+    <g fill="white"><use xlink:href="#star" x="76" y="43"/><use xlink:href="#star" x="483" y="24"/><use xlink:href="#star" transform="translate(752 56) scale(.7)"/></g>
+  </g>
+</svg>
