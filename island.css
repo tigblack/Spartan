@@ -62,7 +62,7 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,#030f2d35,transparent 17%,transparent 78%,#00122978 93%,#02152a50);
 }
-.impact,.embers{position:absolute;left:32.9%;top:46.85%}
+.impact,.embers{position:absolute;left:31.85%;top:47.15%}
 .impact{
   width:14%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.6;
   background:radial-gradient(closest-side,#f4ffff 1%,#c5ffef8a 14%,#14ebbf3b 42%,transparent 100%);
