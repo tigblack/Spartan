@@ -19,7 +19,7 @@
 
   async function render() {
     if (!window.DecompressionStream || !window.WebGL2RenderingContext) return;
-    const response = await fetch("marble.gz?v=09945",{signal:controller.signal});
+    const response = await fetch("marble.gz?v=09948",{signal:controller.signal});
     if (!response.ok) throw Error("Unable to load opening sculpture");
     const data = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     if (stopped) return;
@@ -67,7 +67,9 @@
       const dpr=Math.min(devicePixelRatio,1.6,1600/Math.max(view.clientWidth,view.clientHeight));
       const w=Math.round(view.clientWidth*dpr), h=Math.round(view.clientHeight*dpr);
       if(view.width!==w||view.height!==h){view.width=w;view.height=h;}
-      const radius=Math.max(1.57,1.62/Math.max(.1,aspect));
+      // Mirror GazeArt.Pose for the Unity handover.
+      const halfWidth=1.43+.19*Math.max(0,Math.min(1,(aspect-.46)/.36));
+      const radius=Math.max(1.57,halfWidth/Math.max(.1,aspect));
       gl.viewport(0,0,w,h);
       gl.uniform2f(extent,aspect*radius,radius);
       const phase=((now-window.spartanStart)%4000)*Math.PI/2000;

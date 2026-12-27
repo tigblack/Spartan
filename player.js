@@ -184,23 +184,23 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=09945";
+  source.src = "Build/Spartan.loader.js?v=09948";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=09945",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09945",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=09945",
+        dataUrl: "Build/Spartan.data.unityweb?v=09948",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09948",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=09948",
         // Only the versioned player data is immutable. A new version has a new URL.
         cacheControl(url) {
-          return url.endsWith("/Spartan.data.unityweb?v=09945") ? "immutable" : "must-revalidate";
+          return url.endsWith("/Spartan.data.unityweb?v=09948") ? "immutable" : "must-revalidate";
         },
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.9.45",
+        productVersion: "0.9.9.48",
         // A narrow desktop canvas needs the same text resolution as the phone.
         devicePixelRatio: matchMedia("(pointer: coarse)").matches ? Math.min(window.devicePixelRatio || 1, 1.6) : 1.6,
         autoSyncPersistentDataPath: true,

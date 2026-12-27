@@ -31,25 +31,37 @@ main{
   --control:clamp(22px,9.744cqw,56px);
   --gap:clamp(4px,2.052cqw,12px);
 }
-/* Portrait phones use their own proportions. Account for the notch and home
-   indicator once, outside both Unity and the browser controls. */
+/* The opening art extends behind the notch and home indicator. Apply the
+   safe area to the gameplay canvas once the HUD and controls are active. */
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
-  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  body.playing{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   main{width:100%;height:100%;--control:clamp(38px,9.744cqw,56px)}
 }
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:0;background:#102d49}
 @font-face{font-family:Book;src:url(Book.ttf) format("truetype");font-display:swap}
-#intro{position:absolute;inset:0;background:#122039 url('veil-tall.webp?v=09931') 50% 50%/cover no-repeat}
+@font-face{font-family:Lapidary;src:url(Lapidary.ttf) format("truetype");font-display:swap}
+#intro{position:absolute;inset:0;background:#122039 url('veil-tall.webp?v=09948') 50% 50%/cover no-repeat}
 #gaze{position:absolute;inset:0;opacity:0}
+.wordmark{
+  position:absolute;top:max(10%,env(safe-area-inset-top));left:0;right:0;
+  font:12.4cqw/1.12 Lapidary,Georgia,serif;text-align:center;text-transform:uppercase;
+  letter-spacing:.075em;padding-left:.075em;filter:drop-shadow(0 .5cqw 0 #512613) drop-shadow(0 1cqw 2cqw #060e21);
+}
+.wordmark span{background:linear-gradient(#fff8cd 21%,#ffda81 52%,#d99033 53%,#ffdf8c 85%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.16cqw #ffe5a3}
+.wordmark:after{content:"";display:block;margin:1.35cqw auto 0;width:57%;height:.44cqw;background:linear-gradient(90deg,transparent,#f6c260 35%,#fff2bc 50%,#f6c260 65%,transparent)}
+.wordmark:before{content:"";position:absolute;bottom:-.72cqw;left:49%;width:2cqw;height:2cqw;transform:rotate(45deg);background:#ffe593;box-shadow:0 0 0 .48cqw #7f451a}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (min-aspect-ratio:3/5){
+  .wordmark{top:max(4%,env(safe-area-inset-top));font-size:9cqw}
+}
 #loading,.error{position:absolute;text-align:center;left:50%;transform:translateX(-50%);color:#ffebbb}
-#loading{width:min(66%,305 * var(--u));height:calc(49 * var(--u));bottom:0;font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512}
+#loading{width:min(66%,305 * var(--u));height:calc(49 * var(--u));bottom:max(env(safe-area-inset-bottom),min(4.8%,42 * var(--u)));font:calc(16 * var(--u))/1.35 Book,Georgia,serif;text-shadow:0 1px 2px #060512,0 1px 6px #060512}
 .track{height:calc(5 * var(--u));padding:var(--u);box-shadow:0 0 0 var(--u) #140c09;background:#1f110a;outline:var(--u) solid #eba045;outline-offset:calc(-1 * var(--u))}
 #fill{width:0;height:100%;background:linear-gradient(#fff5b3 33%,#ffcb61 34%)}
 #status{display:block;margin-top:calc(4 * var(--u))}
 .error{bottom:10%;width:min(85%,560px);font-size:15px}
 #problem,#retry{background:#121e33ed;border-radius:12px;padding:10px 18px}
 /* Shown once the island is ready. The press also unlocks browser audio. */
-#play{position:absolute;z-index:3;left:50%;bottom:3.4cqw;transform:translateX(-50%);min-width:min(65%,clamp(150px,38.46cqw,280px));min-height:clamp(33px,13.333cqw,70px);padding:.32em 1.7em .4em;font:calc(22 * var(--u))/1.1 Book,Georgia,serif;font-size:clamp(14px,5.128cqw,32px);letter-spacing:.08em;color:#2a1204;background:linear-gradient(#fff0b8,#f6bd55 52%,#d68b2b);border:2px solid #fff4c9;border-radius:999px;box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 26px #ffb84a5e;text-shadow:0 1px 0 #fff6d07a}
+#play{position:absolute;z-index:3;left:50%;bottom:calc(3.4cqw + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:min(65%,clamp(150px,38.46cqw,280px));min-height:clamp(33px,13.333cqw,70px);padding:.32em 1.7em .4em;font:calc(22 * var(--u))/1.1 Book,Georgia,serif;font-size:clamp(14px,5.128cqw,32px);letter-spacing:.08em;color:#2a1204;background:linear-gradient(#fff0b8,#f6bd55 52%,#d68b2b);border:2px solid #fff4c9;border-radius:999px;box-shadow:0 0 0 3px #3a1d0b,0 6px 18px #000a,0 0 26px #ffb84a5e;text-shadow:0 1px 0 #fff6d07a}
 #play:hover{filter:brightness(1.06)}
 #play:active{transform:translateX(-50%) translateY(2px)}
 @media(prefers-reduced-motion:no-preference){#play{animation:beckon 2.6s ease-in-out infinite}}

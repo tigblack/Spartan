@@ -262,6 +262,26 @@ vec2 center=.8*vec2(hashCell(k+1.21),hashCell(k+3.8))+.1;
 vec2 r=fract(p)-center;
 return step(.865,rarity)*(radial(r*vec2(90.0,41.0))+.22*radial(r*21.0));
 }
+vec3 tide(vec2 p,float depth) {
+vec2 wave=vec2(p.x/(1.0+.53*depth),log2(1.0+depth*2.4));
+vec2 drift=_Motion.yz;
+float roll=mist(wave*vec2(2.4,7.3)+drift*.143);
+float chop=mist(wave*vec2(6.4,23.1)+vec2(roll,roll*.87)-drift*.18);
+float flecks=mist(wave*vec2(16.7,61.3)+vec2(3.0*roll,chop)+drift*.28);
+float crest=chop*.52+flecks*.33+roll*.15;
+float x=p.x+(chop-.5)*.69+(roll-.5)*.82;
+float green=radial(vec2((x+.98)*1.53,depth*.76));
+float gold=radial(vec2((x-.89)*2.03,depth*.91));
+float pillar=1.0-.65*radial(vec2((x-.19)*6.4,depth*1.54));
+vec3 wash=mix(vec3(.048,.077,.178),vec3(.003,.019,.060),smoothstep(0.0,1.72,depth));
+wash+=vec3(.004,.078,.111)*radial(vec2(p.x*.74,depth-.89));
+wash+=green*vec3(.003,.30,.252)+gold*vec3(.51,.145,.084);
+wash*=pillar*(.39+1.43*crest);
+vec3 sun=green*vec3(.27,1.0,.74)+gold*vec3(1.0,.65,.17);
+wash+=sun*(.31*smoothstep(.61,.69,crest)+1.14*smoothstep(.723,.77,crest));
+wash+=vec3(.18,.43,.58)*smoothstep(.78,.85,crest);
+return wash;
+}
 vec4 bloom() {
 vec2 p=i_p.xy;
 vec2 eyeA=vec2(-1.087,2.119), eyeB=vec2(-.753,2.036);
@@ -275,12 +295,14 @@ float flare=radial(hit*vec2(33.0,38.0))+.372*radial(hit*vec2(8.0,104.0))+.51*rad
 light+=vec3(.196,1.0,.426)*flare;
 float airborne=dust(p*4.313)+.285*dust(p*7.313);
 light+=vec3(1.0,.562,.106)*airborne;
-vec2 q=(p-center)/extent;
-float lower=1.0-smoothstep(-1.16,-.451,q.y);
-float shade=sat(lower*.829+.158*dot(q,q));
-shade=max(shade,1.0-smoothstep(-.056,.374,p.y));
+vec2 q=(p-center)/(2.*extent);
+float shade=sat(.41*dot(q,q));
 shade=max(shade,.74*smoothstep(3.14,4.676,p.y));
-return vec4(light*(1.0-shade),shade);
+float water=1.0-smoothstep(-.095,.175,p.y);
+vec3 reflection=vec3(0.0,0.0,0.0);
+if(water>0.0)reflection=tide(p,max(0.0,.175-p.y));
+float rim=1.0-.56*smoothstep(.29,.51,-q.y);
+return vec4((light+water*reflection)*(1.0-shade)*rim,mix(shade,1.0,water));
 }
 void main(){
  vec3 c=backdrop?heavens(i_p.xy):paint().rgb;
