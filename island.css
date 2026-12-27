@@ -80,11 +80,14 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
   100%{opacity:0;transform:translate(var(--drift),var(--rise)) scale(.45)}
 }
 .wordmark{
-  position:absolute;z-index:1;top:max(6.3%,env(safe-area-inset-top));width:min(86%,43cqh);
+  /* Leave space above the highest snake, at 25.2% of the illustration. */
+  --top:max(clamp(2.75cqh,8.3cqh - 7cqw,4.5cqh),env(safe-area-inset-top));
+  --crown:min(25.2cqh,49cqh - 46.435cqw);
+  position:absolute;z-index:1;top:var(--top);
+  width:clamp(24cqh,(var(--crown) - var(--top) - 1.4cqh) * 800 / 330,85cqw);
   height:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 .9cqw .45cqw #270b35a1);pointer-events:none
 }
 @container (min-aspect-ratio: 2/3){
-  .wordmark{top:max(2.75%,env(safe-area-inset-top));width:38cqh}
   #intro #loading{bottom:max(6%,env(safe-area-inset-bottom))}
 }
 #loading,.error{position:absolute;z-index:1;text-align:center;left:50%;transform:translateX(-50%)}
