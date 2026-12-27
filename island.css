@@ -54,7 +54,7 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
 /* One fixed illustration from the first byte to Play. All sparks use the
    same 898 by 1752 coordinate space so the point of impact never slips. */
 .painting{
-  position:absolute;width:max(100cqw,100cqh * 898 / 1752);aspect-ratio:898 / 1752;
+  position:absolute;width:clamp(100cqh * 898 / 1752,100cqw,57cqh);aspect-ratio:898 / 1752;
   left:50%;top:49%;transform:translate(-50%,-49%);pointer-events:none;
 }
 #gaze{display:block;width:100%;height:100%;object-fit:cover}
@@ -62,7 +62,7 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,#030f2d35,transparent 17%,transparent 78%,#00122978 93%,#02152a50);
 }
-.impact,.embers{position:absolute;left:31.85%;top:47.15%}
+.impact,.embers{position:absolute;left:35.2%;top:51.15%}
 .impact{
   width:14%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.6;
   background:radial-gradient(closest-side,#f4ffff 1%,#c5ffef8a 14%,#14ebbf3b 42%,transparent 100%);
@@ -81,18 +81,25 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
 }
 .wordmark{
   /* Leave space above the highest snake, at 25.2% of the illustration. */
-  --top:max(clamp(2.75cqh,8.3cqh - 7cqw,4.5cqh),env(safe-area-inset-top));
-  --crown:min(25.2cqh,49cqh - 46.435cqw);
+  --top:max(3.5cqh,env(safe-area-inset-top));
+  --crown:clamp(22.5cqh,49cqh - 46.435cqw,25.2cqh);
   position:absolute;z-index:1;top:var(--top);
-  width:clamp(24cqh,(var(--crown) - var(--top) - 1.4cqh) * 800 / 330,85cqw);
+  width:clamp(24cqh,(var(--crown) - var(--top) - 1.4cqh) * 800 / 330,82cqw);
   height:auto;left:50%;transform:translateX(-50%);filter:drop-shadow(0 .9cqw .45cqw #270b35a1);pointer-events:none
 }
-@container (min-aspect-ratio: 2/3){
-  #intro #loading{bottom:max(6%,env(safe-area-inset-bottom))}
+/* Keep the trailing foot above the controls on short screens. Carry
+   the colors of the same artwork out to the edges on wider devices. */
+@container (aspect-ratio > 57/100){
+  .painting{mask-image:linear-gradient(to right,transparent,#000 4% 96%,transparent)}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (aspect-ratio > 57/100){
+  #intro::before{content:"";position:absolute;inset:-4%;pointer-events:none;
+    background:center/cover url("gorgon.webp?v=09951&art=charge");
+    filter:blur(2.6cqh) brightness(.73)}
 }
 #loading,.error{position:absolute;z-index:1;text-align:center;left:50%;transform:translateX(-50%)}
 #loading{
-  width:82%;bottom:max(10%,env(safe-area-inset-bottom));color:white;
+  width:min(82%,48cqh);bottom:max(clamp(5cqh,42cqh - 64cqw,10cqh),env(safe-area-inset-bottom));color:white;
   font:1000 min(5.6cqw,2.8cqh)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.015em;text-transform:uppercase;
   paint-order:stroke fill;-webkit-text-stroke:.205em #120a1c;text-shadow:0 .12em #120a1c;
   font-variant-numeric:tabular-nums
@@ -128,8 +135,8 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
 #play:after{content:"";position:absolute;top:13%;left:10%;width:11%;height:5%;border-radius:100%;background:#fff4bf;transform:rotate(-5deg)}
 #play:hover,#play:focus-visible{filter:brightness(1.09)}
 #play:active{transform:translateX(-50%) translateY(2px)}
-@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (min-aspect-ratio:2/3){
-  #play{bottom:max(6%,env(safe-area-inset-bottom))}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (min-aspect-ratio:1/2){
+  #play{bottom:max(clamp(4.5vh,43vh - 67vw,9vh),env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){#intro,#fill{transition:none}}
 #retry{border:1px solid #efb35e}
