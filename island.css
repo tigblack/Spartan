@@ -94,7 +94,7 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
 }
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (aspect-ratio > 57/100){
   #intro::before{content:"";position:absolute;inset:-4%;pointer-events:none;
-    background:center/cover url("gorgon.webp?v=09956&art=charge");
+    background:center/cover url("gorgon.webp?v=09957&art=charge");
     filter:blur(2.6cqh) brightness(.73)}
 }
 #loading,.error{position:absolute;z-index:1;text-align:center;left:50%;transform:translateX(-50%)}
