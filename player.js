@@ -4,10 +4,12 @@
   const canvas = element("island"), intro = element("intro");
   const full = element("full"), retry = element("retry");
   const sound = element("sound");
-  let mode = location.hash === "#silent" ? "silent" : "sound";
+  const restore = new URLSearchParams(location.search).get("audio") === "on";
+  let mode = location.hash === "#silent" ? "silent" : restore ? "restore" : "sound";
   let context, enabled = mode !== "silent", started = false;
   let game, failed = false, ready = false, timeout, pressed = false;
   const play = element("play");
+  const mutedPlay = element("play-muted");
 
   // Everything the game plays passes one soft ceiling on the way to the speakers. Up to
   // -3.6 dB the curve is a straight line. Above that it rounds off, so a killing blow over
@@ -54,15 +56,18 @@
   try { pageStats.failed = parseInt(localStorage.getItem("Spartan.load.failed"), 10) || 0; } catch (_) {}
 
   function blocked() {
-    return started && enabled && context && context.state !== "running";
+    return started && enabled && (!context || context.state !== "running");
   }
 
   function updateSound() {
     const on = enabled && !blocked();
-    const title = on ? "Mute sound" : "Enable sound";
+    const unavailable = started && (!context || context.state === "closed");
+    const title = unavailable ? "Reload for sound" : on ? "Mute sound" : "Enable sound";
     sound.setAttribute("aria-pressed", String(on));
+    sound.setAttribute("aria-label", title);
     sound.title = title;
-    element("sound-label").textContent = on ? "Sound on" : "Enable sound";
+    element("sound-label").textContent = on ? "Sound on" : title;
+    sound.classList.toggle("needs-audio", blocked());
   }
 
   // Resume Unity's existing context inside the user's gesture, including the first
@@ -71,6 +76,12 @@
     if (!context || context.state === "running" || context.state === "closed") return;
     context.resume().then(updateSound, updateSound);
   }
+  function resumeIfPlaying() {
+    if (started && enabled && !document.hidden) resumeAudio();
+  }
+  window.addEventListener("pageshow", resumeIfPlaying);
+  window.addEventListener("focus", resumeIfPlaying);
+  document.addEventListener("visibilitychange", resumeIfPlaying);
 
   function setMode(next) {
     mode = next;
@@ -88,6 +99,13 @@
   }
 
   sound.addEventListener("click", () => {
+    if (started && (!context || context.state === "closed")) {
+      const url = new URL(location.href);
+      url.hash = "";
+      url.searchParams.set("audio", "on");
+      location.replace(url.href);
+      return;
+    }
     const turnOn = !enabled || blocked();
     if (turnOn) resumeAudio();
     setMode(turnOn ? "on" : "silent");
@@ -138,16 +156,38 @@
     setTimeout(() => {
       if (failed || started) return;
       element("loading").hidden = true;
+      if (mode === "restore" || !enabled) {
+        play.classList.add("with-sound");
+        play.querySelector("span").textContent = "Play with sound";
+        mutedPlay.hidden = false;
+        // A saved mute stays the default keyboard action.
+        if (!restore) mutedPlay.focus({ preventScroll: true });
+      }
       play.hidden = false;
-      play.focus({ preventScroll: true });
+      if (mutedPlay.hidden || restore) play.focus({ preventScroll: true });
     }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 190);
   }
-  play.addEventListener("click", () => {
+  function startPlayer(withSound) {
+    if (started || failed) return;
     pressed = true;
-    resumeAudio();
+    if (!withSound) mode = "silent";
+    else {
+      if (!enabled) mode = "restore";
+      resumeAudio();
+    }
+    if (restore) {
+      // The recovery option applies to this action only. Future launches
+      // honour any subsequent changes to Music or Effects in Settings.
+      const url = new URL(location.href);
+      url.searchParams.delete("audio");
+      try { history.replaceState(history.state, "", url.href); } catch {}
+    }
     play.hidden = true;
+    mutedPlay.hidden = true;
     showStart();
-  });
+  }
+  play.addEventListener("click", () => startPlayer(true));
+  mutedPlay.addEventListener("click", () => startPlayer(false));
 
   function showStart() {
     if (!game || !ready || failed || started) return;
@@ -190,6 +230,7 @@
     sound.hidden = true;
     element("loading").hidden = true;
     play.hidden = true;
+    mutedPlay.hidden = true;
     retry.hidden = false;
   }
 
@@ -224,23 +265,23 @@
     return;
   }
   const source = document.createElement("script");
-  source.src = "Build/Spartan.loader.js?v=09960";
+  source.src = "Build/Spartan.loader.js?v=09962";
   const loadError = detail => problem("Couldn’t load the game. Check your connection and try again.", detail);
   source.onerror = loadError;
   source.onload = async () => {
     try {
       game = await createUnityInstance(canvas, {
-        dataUrl: "Build/Spartan.data.unityweb?v=09960",
-        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09960",
-        codeUrl: "Build/Spartan.wasm.unityweb?v=09960",
+        dataUrl: "Build/Spartan.data.unityweb?v=09962",
+        frameworkUrl: "Build/Spartan.framework.js.unityweb?v=09962",
+        codeUrl: "Build/Spartan.wasm.unityweb?v=09962",
         // Only the versioned player data is immutable. A new version has a new URL.
         cacheControl(url) {
-          return url.endsWith("/Spartan.data.unityweb?v=09960") ? "immutable" : "must-revalidate";
+          return url.endsWith("/Spartan.data.unityweb?v=09962") ? "immutable" : "must-revalidate";
         },
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Spartan",
         productName: "Spartan",
-        productVersion: "0.9.9.60",
+        productVersion: "0.9.9.62",
         // A narrow desktop canvas needs the same text resolution as the phone.
         devicePixelRatio: matchMedia("(pointer: coarse)").matches ? Math.min(window.devicePixelRatio || 1, 1.6) : 1.6,
         autoSyncPersistentDataPath: true,

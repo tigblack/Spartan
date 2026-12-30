@@ -94,7 +94,7 @@ body.playing:has(#intro:not([hidden])) :is(#full,#sound){visibility:hidden}
 }
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px) and (aspect-ratio > 57/100){
   #intro::before{content:"";position:absolute;inset:-4%;pointer-events:none;
-    background:center/cover url("gorgon.webp?v=09960&art=charge");
+    background:center/cover url("gorgon.webp?v=09962&art=charge");
     filter:blur(2.6cqh) brightness(.73)}
 }
 #loading,.error{position:absolute;z-index:1;text-align:center;left:50%;transform:translateX(-50%)}
@@ -170,3 +170,20 @@ main:has(#full:not([hidden])) #sound{bottom:calc(2.7cqw + var(--control) + var(-
 #sound[aria-pressed=false]{background:#163450;border-color:#ffc55c;color:#ffda88}
 /* Keep browser controls off the inventory dock and buttons on shorter screens. */
 body.spartan-menu #sound,body.spartan-menu #full{visibility:hidden;pointer-events:none}
+#play.with-sound{
+  width:min(73%,36cqh);
+  font-size:min(6.6cqw,3.35cqh);
+  white-space:nowrap;
+  bottom:max(12%,env(safe-area-inset-bottom) + 52px);
+}
+#play-muted{
+  position:absolute;z-index:3;left:50%;transform:translateX(-50%);
+  bottom:max(3.9%,env(safe-area-inset-bottom));
+  display:grid;place-items:center;min-height:44px;
+  padding:.2em 1.15em;color:#ffefcd;border:1px solid #f6c275a6;
+  background:#181328de;border-radius:22px;font-size:clamp(13px,4.2cqw,19px);
+}
+#sound.needs-audio{width:auto;min-width:var(--control);grid-auto-flow:column;gap:7px;
+  padding:0 12px;font-size:clamp(12px,3.8cqw,17px);opacity:1}
+#sound.needs-audio svg{width:20px}
+#sound.needs-audio span{display:inline}
